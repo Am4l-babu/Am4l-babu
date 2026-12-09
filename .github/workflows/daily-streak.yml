@@ -1,0 +1,28 @@
+name: Daily streak commit
+
+on:
+  schedule:
+    - cron: "30 18 * * *"   # every day at 18:30 UTC (00:00 IST)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-streak
+  cancel-in-progress: false
+
+jobs:
+  commit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append today's entry and push
+        run: |
+          git config user.name "Am4l-babu"
+          git config user.email "178760624+Am4l-babu@users.noreply.github.com"
+          echo "- $(date -u +%F): keeping the streak alive" >> streak.md
+          git add streak.md
+          git commit -m "chore: daily streak log $(date -u +%F)"
+          git pull --rebase -q
+          git push
